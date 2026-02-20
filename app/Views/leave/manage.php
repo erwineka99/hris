@@ -4,8 +4,11 @@
 
 <div class="container mt-4">
     <div class="card shadow-sm border-0">
-        <div class="card-header bg-white">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Pending Leave Requests</h5>
+            <a href="/admin/dashboard" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
         </div>
         <div class="card-body">
             <table class="table table-hover">
@@ -32,7 +35,7 @@
                                 <strong><?= $req['full_name'] ?></strong><br>
                                 <small class="text-muted"><?= $req['nik'] ?></small>
                             </td>
-                            <td><span class="badge bg-info text-dark"><?= $req['leave_type'] ?></span></td>
+                            <td><span class="badge bg-info text-dark"><?= $req['leave_type_name'] ?></span></td>
                             <td><?= $req['start_date'] ?> to <?= $req['end_date'] ?></td>
                             <td><?= $req['total_days'] ?> Days</td>
                             <td><?= $req['reason'] ?></td>
