@@ -68,15 +68,51 @@
                 </div>
             </div>
         </div>
-        <?php if (session()->get('role') !== 'staff'): ?>
-            <div class="card border-0 shadow-sm mb-4" id="kpiCard">
-                <div class="card-body">
-                    <h5>KPI Performance Trend</h5>
-                    <hr>
-                    <canvas id="kpiChart" height="100"></canvas>
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white fw-bold">
+                        <i class="bi bi-pie-chart-fill me-2 text-primary"></i> My Leave Balance (<?= date('Y') ?>)
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <?php if (!empty($leave_summary)): ?>
+                                <?php foreach ($leave_summary as $summary): ?>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="p-3 border rounded bg-light">
+                                            <small class="text-muted d-block"><?= $summary['type_name'] ?></small>
+                                            <div class="d-flex justify-content-between align-items-end">
+                                                <h3 class="mb-0"><?= $summary['remaining'] ?></h3>
+                                                <span class="small text-uppercase">Days Left</span>
+                                            </div>
+                                            <div class="progress mt-2" style="height: 5px;">
+                                                <?php
+                                                $percent = ($summary['remaining'] / $summary['quota']) * 100;
+                                                $color = ($percent < 30) ? 'bg-danger' : 'bg-success';
+                                                ?>
+                                                <div class="progress-bar <?= $color ?>" style="width: <?= $percent ?>%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="col-12 text-center py-3">
+                                    <p class="text-muted mb-0">Leave quota has not been initialized for this year.</p>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
                 </div>
             </div>
-        <?php endif; ?>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4" id="kpiCard">
+            <div class="card-body">
+                <h5>KPI Performance Trend</h5>
+                <hr>
+                <canvas id="kpiChart" height="100"></canvas>
+            </div>
+        </div>
 
         <div class="alert alert-info border-0 shadow-sm">
             <i class="bi bi-info-circle-fill me-2"></i>

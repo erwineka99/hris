@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Models\EmployeeModel;
+use App\Models\LeaveAllowanceModel;
 use Config\Database as db;
 
 class Dashboard extends BaseController
@@ -11,9 +12,16 @@ class Dashboard extends BaseController
     public function index()
     {
         $userModel = new UserModel();
+        $allowanceModel = new LeaveAllowanceModel();
+        $employeeId = session()->get('employee_id');
+        $currentYear = date('Y');
+
 
         $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
         $data['title'] = 'HRIS Dashboard';
+
+        // Ambil ringkasan kuota untuk widget dashboard
+        $data['leave_summary'] = $allowanceModel->getSummaryByEmployee($employeeId, $currentYear);
 
         // --- Data fiktif untuk Chart.js ---
         // Bulan-bulan untuk sumbu X
