@@ -21,6 +21,10 @@ $routes->group('admin', ['filter' => 'auth'], function ($routes) {
     $routes->get('leave', 'Leave::index');
     $routes->post('leave/store', 'Leave::store');
 
+
     $routes->get('leave/manage', 'Leave::manage');
     $routes->post('leave/approve', 'Leave::updateStatus');
+
+    $routes->get('leave-allowance', 'LeaveAllowance::index');
+    $routes->post('leave-allowance/store', 'LeaveAllowance::store');
 });

@@ -75,12 +75,17 @@
                 type: 'POST',
                 data: $(this).serialize(),
                 success: function(res) {
-                    Swal.fire('Success!', res.message, 'success').then(() => {
-                        window.location.href = '/admin/dashboard';
-                    });
+                    if (res.status === 'error') {
+                        Swal.fire('Error!', res.message, 'error');
+                    } else {
+                        Swal.fire('Success!', res.message, 'success').then(() => {
+                            window.location.href = '/admin/dashboard';
+                        });
+                    }
+
                 },
-                error: function() {
-                    Swal.fire('Error!', 'Something went wrong', 'error');
+                error: function(res) {
+                    Swal.fire('Error!', 'Something went wrong ' + res.message, 'error');
                 }
             });
         });

@@ -15,7 +15,7 @@
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="#">HRIS</a>
+            <a class="navbar-brand" href="/admin/dashboard">HRIS</a>
             <div class="navbar-text text-light">
                 <?php if (isset($user_profile)): ?>
                     Welcome, <strong><?= $user_profile['full_name'] ?? $user_profile['username'] ?></strong>
@@ -33,6 +33,7 @@
         <?= $this->renderSection('content') ?>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <?= $this->renderSection('scripts') ?>
 
 </body>

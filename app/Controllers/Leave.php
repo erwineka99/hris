@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\LeaveAllowanceModel;
 use App\Models\LeaveRequestModel;
 use App\Models\LeaveTypeModel;
 use App\Models\UserModel;
@@ -27,9 +28,23 @@ class Leave extends BaseController
     {
         $db = db::connect();
         $employeeId  = session()->get('employee_id');
-        $leaveTypeId = $this->request->getPost('leave_type_id'); // From dropdown
-        $totalDaysRequested   = (int)$this->request->getPost('total_days');
-        $year        = date('Y');
+        $leaveTypeId = $this->request->getPost('leave_type_id');
+        $totalDaysRequested = (int)$this->request->getPost('total_days');
+        $year = date('Y');
+
+        if (!$employeeId) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Employee ID not found in session.']);
+        }
+
+        // Get Leave Type Name for the text column in leave_requests
+        $leaveTypeModel = new LeaveTypeModel();
+        $leaveTypeData = $leaveTypeModel->find($leaveTypeId);
+
+        if (!$leaveTypeData) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Invalid leave type.']);
+        }
+        $leaveTypeName = $leaveTypeData['type_name'];
+
 
         // Check specific quota for this employee and this leave type
         $allowance = $db->table('leave_allowances')
@@ -40,30 +55,26 @@ class Leave extends BaseController
             ])->get()->getRow();
 
         if (!$allowance) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Quota not found for this leave type.']);
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Quota not found for this leave type. Please contact HR to assign quota.']);
         }
 
         if ($totalDaysRequested > $allowance->remaining) {
             return $this->response->setJSON(['status' => 'error', 'message' => "Limit exceeded! Remaining: {$allowance->remaining} days."]);
         }
-        // 3. Validasi: Apakah jatah cukup?
-        if ($totalDaysRequested > $allowance->remaining) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => "Insufficient leave balance. Your remaining quota is only {$allowance->remaining} days."
-            ])->setStatusCode(400);
-        }
 
         // 4. Jika oke, insert ke table leave_requests
         $data = [
             'employee_id' => $employeeId,
-            'leave_type'  => $this->request->getPost('leave_type'),
+            'leave_type_id' => $leaveTypeId,
             'start_date'  => $this->request->getPost('start_date'),
             'end_date'    => $this->request->getPost('end_date'),
             'total_days'  => $totalDaysRequested,
             'reason'      => $this->request->getPost('reason'),
             'status'      => 'pending'
         ];
+
+        // However, updateStatus (Line 126) relies on $request->leave_type_id.
+        // We must fix updateStatus too if we don't have that column.
 
         $db->table('leave_requests')->insert($data);
 
@@ -88,8 +99,9 @@ class Leave extends BaseController
 
         // Ambil semua data cuti yang statusnya 'pending'
         $data['requests'] = $db->table('leave_requests')
-            ->select('leave_requests.*, employees.full_name, employees.nik')
+            ->select('leave_requests.*, leave_types.type_name as leave_type_name, employees.full_name, employees.nik')
             ->join('employees', 'employees.id = leave_requests.employee_id')
+            ->join('leave_types', 'leave_types.id = leave_requests.leave_type_id')
             ->where('leave_requests.status', 'pending')
             ->get()->getResultArray();
 
@@ -116,13 +128,20 @@ class Leave extends BaseController
             $request = $db->table('leave_requests')->where('id', $id)->get()->getRow();
             $year = date('Y', strtotime($request->start_date));
 
-            // Kurangi remaining, tambah taken
-            $db->query(
-                "UPDATE leave_allowances 
-                        SET taken = taken + ?, remaining = remaining - ? 
-                        WHERE employee_id = ? AND period_year = ?",
-                [$request->total_days, $request->total_days, $request->employee_id, $year]
-            );
+            $allowanceModel = new LeaveAllowanceModel();
+
+            // Ambil data allowance saat ini
+            $current = $allowanceModel->where([
+                'employee_id'   => $request->employee_id,
+                'leave_type_id' => $request->leave_type_id,
+                'period_year'   => $year
+            ])->first();
+
+            // Update angka
+            $allowanceModel->update($current['id'], [
+                'taken'     => $current['taken'] + $request->total_days,
+                'remaining' => $current['remaining'] - $request->total_days
+            ]);
         }
 
         $db->transComplete();

@@ -20,17 +20,33 @@
 <div class="row">
     <div class="col-md-3">
         <div class="list-group shadow-sm">
-            <a href="/admin/dashboard" class="list-group-item list-group-item-action active"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a>
-            <a href="/admin/leave" class="list-group-item list-group-item-action"><i class="bi bi-calendar-event me-2"></i> Leave Request</a>
+            <a href="/admin/dashboard" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/dashboard') ? 'active' : '' ?>">
+                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+            </a>
+
+            <a href="/admin/leave" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave') ? 'active' : '' ?>">
+                <i class="bi bi-calendar-event me-2"></i> My Leave Request
+            </a>
 
             <?php if (session()->get('role') !== 'staff'): ?>
-                <a href="/admin/leave/manage" class="list-group-item list-group-item-action"><i class="bi bi-check-circle me-2"></i> Manage Leave</a>
-                <a href="/admin/kpi" class="list-group-item list-group-item-action"><i class="bi bi-bar-chart-line me-2"></i> KPI Input</a>
-                <a href="/admin/bonus" class="list-group-item list-group-item-action"><i class="bi bi-cash-stack me-2"></i> Bonus Calculation</a>
+                <a href="/admin/leave/manage" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave/manage') ? 'active' : '' ?>">
+                    <i class="bi bi-check2-square me-2"></i> Approve Requests
+                </a>
+                <a href="/admin/kpi" class="list-group-item list-group-item-action">
+                    <i class="bi bi-bar-chart-line me-2"></i> KPI Input
+                </a>
             <?php endif; ?>
 
             <?php if (session()->get('role') === 'owner'): ?>
-                <a href="/admin/reports" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-pdf me-2"></i> Annual Reports</a>
+                <div class="list-group-item bg-light small fw-bold text-muted text-uppercase">Administration</div>
+
+                <a href="/admin/leave-allowance" class="list-group-item list-group-item-action">
+                    <i class=" bi bi-shield-lock me-2"></i> Set Leave Allowance
+                </a>
+
+                <a href="/admin/bonus" class="list-group-item list-group-item-action">
+                    <i class="bi bi-cash-stack me-2"></i> Bonus Settings
+                </a>
             <?php endif; ?>
         </div>
     </div>
