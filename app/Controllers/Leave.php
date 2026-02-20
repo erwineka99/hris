@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\LeaveRequestModel;
+use App\Models\LeaveTypeModel;
+use App\Models\UserModel;
+use CodeIgniter\Controller;
+
+use Config\Database as db;
+
+class Leave extends BaseController
+{
+    public function index()
+    {
+        $userModel = new UserModel();
+        $leaveTypeModel = new LeaveTypeModel();
+
+        $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
+        $data['title'] = 'Apply Leave';
+        $data['leave_types'] = $leaveTypeModel->getForDropdown();
+
+        return view('leave/index', $data);
+    }
+
+    public function store()
+    {
+        $db = db::connect();
+        $employeeId  = session()->get('employee_id');
+        $leaveTypeId = $this->request->getPost('leave_type_id'); // From dropdown
+        $totalDaysRequested   = (int)$this->request->getPost('total_days');
+        $year        = date('Y');
+
+        // Check specific quota for this employee and this leave type
+        $allowance = $db->table('leave_allowances')
+            ->where([
+                'employee_id'   => $employeeId,
+                'leave_type_id' => $leaveTypeId,
+                'period_year'   => $year
+            ])->get()->getRow();
+
+        if (!$allowance) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Quota not found for this leave type.']);
+        }
+
+        if ($totalDaysRequested > $allowance->remaining) {
+            return $this->response->setJSON(['status' => 'error', 'message' => "Limit exceeded! Remaining: {$allowance->remaining} days."]);
+        }
+        // 3. Validasi: Apakah jatah cukup?
+        if ($totalDaysRequested > $allowance->remaining) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => "Insufficient leave balance. Your remaining quota is only {$allowance->remaining} days."
+            ])->setStatusCode(400);
+        }
+
+        // 4. Jika oke, insert ke table leave_requests
+        $data = [
+            'employee_id' => $employeeId,
+            'leave_type'  => $this->request->getPost('leave_type'),
+            'start_date'  => $this->request->getPost('start_date'),
+            'end_date'    => $this->request->getPost('end_date'),
+            'total_days'  => $totalDaysRequested,
+            'reason'      => $this->request->getPost('reason'),
+            'status'      => 'pending'
+        ];
+
+        $db->table('leave_requests')->insert($data);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Leave request submitted. Please wait for approval.'
+        ]);
+    }
+
+    public function manage()
+    {
+        // Cek Role (Hanya Manager/Owner yang boleh masuk)
+        if (session()->get('role') === 'staff') {
+            return redirect()->to('/admin/dashboard')->with('error', 'Akses ditolak.');
+        }
+
+        $db = db::connect();
+        $userModel = new \App\Models\UserModel();
+
+        $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
+        $data['title'] = 'Manage Leave Requests';
+
+        // Ambil semua data cuti yang statusnya 'pending'
+        $data['requests'] = $db->table('leave_requests')
+            ->select('leave_requests.*, employees.full_name, employees.nik')
+            ->join('employees', 'employees.id = leave_requests.employee_id')
+            ->where('leave_requests.status', 'pending')
+            ->get()->getResultArray();
+
+        return view('leave/manage', $data);
+    }
+
+    public function updateStatus()
+    {
+        $db = db::connect();
+        $id = $this->request->getPost('id');
+        $status = $this->request->getPost('status'); // 'approved' atau 'rejected'
+
+        $db->transStart(); // Gunakan Transaction agar data konsisten
+
+        // Update status request
+        $leaveRequestModel = new LeaveRequestModel();
+        $leaveRequestModel->update($id, [
+            'status'      => $status,
+            'approved_by' => session()->get('user_id') // Mencatat siapa yang menyetujui
+        ]);
+
+        // Jika disetujui, potong sisa cuti di table leave_allowances
+        if ($status === 'approved') {
+            $request = $db->table('leave_requests')->where('id', $id)->get()->getRow();
+            $year = date('Y', strtotime($request->start_date));
+
+            // Kurangi remaining, tambah taken
+            $db->query(
+                "UPDATE leave_allowances 
+                        SET taken = taken + ?, remaining = remaining - ? 
+                        WHERE employee_id = ? AND period_year = ?",
+                [$request->total_days, $request->total_days, $request->employee_id, $year]
+            );
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === FALSE) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Transaction failed.']);
+        }
+
+        return $this->response->setJSON(['status' => 'success', 'message' => 'Status updated successfully.']);
+    }
+}
