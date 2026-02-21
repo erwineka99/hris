@@ -17,9 +17,9 @@
         <div class="container">
             <a class="navbar-brand" href="<?= site_url('admin/dashboard') ?>">HRIS</a>
             <div class="navbar-text text-light ms-auto d-none d-lg-block">
-                Welcome, <strong><?= session()->get('username') ?></strong>
-                <span class="badge bg-primary ms-2"><?= strtoupper(session()->get('role')) ?></span>
+                Welcome, <a href="<?= site_url('admin/account/profile') ?>" class="text-white text-decoration-none"><strong><?= auth()->user()->username ?></strong></a>
+                <span class="badge bg-primary ms-2"><?= strtoupper(auth()->user()->getGroups()[0] ?? 'staff') ?></span>
             </div>
-            <a href="<?= site_url('auth/logout') ?>" class="btn btn-outline-danger btn-sm ms-3">Logout</a>
+            <a href="<?= site_url('logout') ?>" class="btn btn-outline-danger btn-sm ms-3">Logout</a>
         </div>
     </nav>

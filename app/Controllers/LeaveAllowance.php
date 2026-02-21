@@ -5,24 +5,22 @@ namespace App\Controllers;
 use App\Models\LeaveAllowanceModel;
 use App\Models\EmployeeModel;
 use App\Models\LeaveTypeModel;
-use App\Models\UserModel;
 
 class LeaveAllowance extends BaseController
 {
     public function index()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return redirect()->to('/admin/dashboard');
         }
 
         $allowanceModel = new LeaveAllowanceModel();
         $employeeModel = new EmployeeModel();
         $leaveTypeModel = new LeaveTypeModel();
-        $userModel = new UserModel();
 
         $data = [
             'title'         => 'Manage Employee Leave Quota',
-            'user_profile'  => $userModel->getUserWithProfile(session()->get('user_id')),
+            'user_profile'  => auth()->user(),
             'employees'     => $employeeModel->findAll(),
             'leave_types'   => $leaveTypeModel->findAll(),
             'allowances'    => $allowanceModel->select('leave_allowances.*, employees.full_name, leave_types.type_name')
@@ -50,6 +48,7 @@ class LeaveAllowance extends BaseController
         ];
 
         if ($allowanceModel->save($data)) {
+            $this->recordLog('ASSIGN_LEAVE_QUOTA', 'leave_allowances', $allowanceModel->getInsertID(), "Assigned {$quota} days for Emp ID {$data['employee_id']} (Type: {$data['leave_type_id']})");
             return $this->response->setJSON(['status' => 'success', 'message' => 'Quota assigned successfully!']);
         }
 

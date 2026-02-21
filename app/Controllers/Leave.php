@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Models\LeaveAllowanceModel;
 use App\Models\LeaveRequestModel;
 use App\Models\LeaveTypeModel;
-use App\Models\UserModel;
 use CodeIgniter\Controller;
 
 use Config\Database as db;
@@ -14,10 +13,9 @@ class Leave extends BaseController
 {
     public function index()
     {
-        $userModel = new UserModel();
         $leaveTypeModel = new LeaveTypeModel();
 
-        $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
+        $data['user_profile'] = auth()->user();
         $data['title'] = 'Apply Leave';
         $data['leave_types'] = $leaveTypeModel->getForDropdown();
 
@@ -27,7 +25,7 @@ class Leave extends BaseController
     public function store()
     {
         $db = db::connect();
-        $employeeId  = session()->get('employee_id');
+        $employeeId  = auth()->user()->employee_id;
         $leaveTypeId = $this->request->getPost('leave_type_id');
         $totalDaysRequested = (int)$this->request->getPost('total_days');
         $year = date('Y');
@@ -76,7 +74,8 @@ class Leave extends BaseController
         // However, updateStatus (Line 126) relies on $request->leave_type_id.
         // We must fix updateStatus too if we don't have that column.
 
-        $db->table('leave_requests')->insert($data);
+        $requestId = $db->insertID();
+        $this->recordLog('SUBMIT_LEAVE', 'leave_requests', $requestId, "Submitted {$totalDaysRequested} days of {$leaveTypeName}");
 
         return $this->response->setJSON([
             'status' => 'success',
@@ -87,14 +86,13 @@ class Leave extends BaseController
     public function manage()
     {
         // Cek Role (Hanya Manager/Owner yang boleh masuk)
-        if (session()->get('role') === 'staff') {
+        if (auth()->user()->inGroup('staff')) {
             return redirect()->to('/admin/dashboard')->with('error', 'Akses ditolak.');
         }
 
         $db = db::connect();
-        $userModel = new \App\Models\UserModel();
 
-        $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
+        $data['user_profile'] = auth()->user();
         $data['title'] = 'Manage Leave Requests';
 
         // Ambil semua data cuti yang statusnya 'pending'
@@ -120,7 +118,7 @@ class Leave extends BaseController
         $leaveRequestModel = new LeaveRequestModel();
         $leaveRequestModel->update($id, [
             'status'      => $status,
-            'approved_by' => session()->get('user_id') // Mencatat siapa yang menyetujui
+            'approved_by' => auth()->id() // Mencatat siapa yang menyetujui
         ]);
 
         // Jika disetujui, potong sisa cuti di table leave_allowances
@@ -149,6 +147,8 @@ class Leave extends BaseController
         if ($db->transStatus() === FALSE) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Transaction failed.']);
         }
+
+        $this->recordLog(strtoupper($status) . '_LEAVE', 'leave_requests', $id, "Leave request {$id} marked as {$status}");
 
         return $this->response->setJSON(['status' => 'success', 'message' => 'Status updated successfully.']);
     }

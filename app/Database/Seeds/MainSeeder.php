@@ -40,30 +40,47 @@ class MainSeeder extends Seeder
         ];
         $this->db->table('employees')->insertBatch($employees);
 
-        // 3. Seed Users (Authentication)
+        // 3. Seed Users (Shield)
+        $userModel = new \CodeIgniter\Shield\Models\UserModel();
         $defaultPassword = env('SEED_DEFAULT_PASSWORD') ?: '123456';
 
         $users = [
             [
                 'username'    => 'owner',
-                'password'    => password_hash($defaultPassword, PASSWORD_DEFAULT),
+                'email'       => 'owner@hris.local',
+                'password'    => $defaultPassword,
                 'role'        => 'owner',
-                'employee_id' => null, // Owner is not in employees table
+                'employee_id' => null,
             ],
             [
                 'username'    => 'adi_manager',
-                'password'    => password_hash($defaultPassword, PASSWORD_DEFAULT),
+                'email'       => 'manager@hris.local',
+                'password'    => $defaultPassword,
                 'role'        => 'manager',
                 'employee_id' => 2,
             ],
             [
                 'username'    => 'me_staff',
-                'password'    => password_hash($defaultPassword, PASSWORD_DEFAULT),
+                'email'       => 'staff@hris.local',
+                'password'    => $defaultPassword,
                 'role'        => 'staff',
                 'employee_id' => 3,
             ],
         ];
-        $this->db->table('users')->insertBatch($users);
+
+        foreach ($users as $userData) {
+            $user = new \CodeIgniter\Shield\Entities\User([
+                'username'    => $userData['username'],
+                'email'       => $userData['email'],
+                'password'    => $userData['password'],
+                'employee_id' => $userData['employee_id'],
+            ]);
+            $userModel->save($user);
+
+            // Add to group
+            $user = $userModel->find($userModel->getInsertID());
+            $user->addGroup($userData['role']);
+        }
 
         // 4. Seed Bonus Ceilings (Plafon per Position for 2026)
         $ceilings = [

@@ -7,13 +7,12 @@ use CodeIgniter\Router\RouteCollection;
  */
 // app/Config/Routes.php
 
-$routes->get('/', 'Auth::index');
-$routes->get('login', 'Auth::index');
-$routes->post('auth/login', 'Auth::login');
-$routes->get('auth/logout', 'Auth::logout');
+$routes->get('/', 'Dashboard::index'); // Shield will redirect to login if not authenticated
 
-// Group all HRIS routes under the 'auth' filter
-$routes->group('admin', ['filter' => 'auth'], function ($routes) {
+service('auth')->routes($routes);
+
+// Group all HRIS routes under the 'session' filter (Shield)
+$routes->group('admin', ['filter' => 'session'], function ($routes) {
     $routes->get('dashboard', 'Dashboard::index');
     $routes->get('get_stats', 'Dashboard::get_stats');
     $routes->get('bonus', 'Bonus::index');
@@ -25,6 +24,7 @@ $routes->group('admin', ['filter' => 'auth'], function ($routes) {
     $routes->post('bonus/approve', 'Bonus::approveCalculation');
     $routes->get('bonus/export/(:num)', 'Bonus::exportExcel/$1');
     $routes->get('bonus/slip/(:num)', 'Bonus::generateSlip/$1');
+    $routes->get('audit-logs', 'AuditLog::index');
     $routes->get('leave', 'Leave::index');
     $routes->post('leave/store', 'Leave::store');
 
@@ -39,4 +39,7 @@ $routes->group('admin', ['filter' => 'auth'], function ($routes) {
     $routes->post('kpi/store', 'Kpi::store');
     $routes->get('kpi/input/(:num)', 'Kpi::input/$1');
     $routes->get('kpi/history/(:num)', 'Kpi::history/$1');
+
+    $routes->get('account/profile', 'Account::profile');
+    $routes->post('account/update-password', 'Account::updatePassword');
 });

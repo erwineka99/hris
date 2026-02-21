@@ -72,3 +72,16 @@
 # Default password for seeded users. 
 # Usage in PHP: env('SEED_DEFAULT_PASSWORD')
 SEED_DEFAULT_PASSWORD = 
+
+
+#--------------------------------------------------------------------
+# EMAIL
+#--------------------------------------------------------------------
+email.protocol   = 
+email.SMTPHost   = 
+email.SMTPUser   = 
+email.SMTPPass   = 
+email.SMTPPort   = 
+email.SMTPCrypto = 
+email.fromEmail  = 
+email.fromName   =

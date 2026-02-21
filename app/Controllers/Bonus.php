@@ -17,7 +17,7 @@ class Bonus extends BaseController
 {
     public function index()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return redirect()->to('/admin/dashboard');
         }
 
@@ -41,7 +41,7 @@ class Bonus extends BaseController
 
     public function store()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Unauthorized'])->setStatusCode(403);
         }
 
@@ -61,9 +61,11 @@ class Bonus extends BaseController
 
         if ($existing) {
             $ceilingModel->update($existing['id'], $data);
+            $this->recordLog('UPDATE_BONUS_CEILING', 'bonus_ceilings', $existing['id'], "Updated ceiling for Position ID {$data['position_id']} in {$data['period_year']}");
             $msg = 'Bonus ceiling updated successfully!';
         } else {
             $ceilingModel->save($data);
+            $this->recordLog('CREATE_BONUS_CEILING', 'bonus_ceilings', $ceilingModel->getInsertID(), "Created new ceiling for Position ID {$data['position_id']} in {$data['period_year']}");
             $msg = 'Bonus ceiling saved successfully!';
         }
 
@@ -72,7 +74,7 @@ class Bonus extends BaseController
 
     public function storeRule()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Unauthorized'])->setStatusCode(403);
         }
 
@@ -89,9 +91,11 @@ class Bonus extends BaseController
 
         if ($id) {
             $ruleModel->update($id, $data);
+            $this->recordLog('UPDATE_SERVICE_RULE', 'bonus_service_rules', $id, "Updated multiplier for {$data['min_years']} years to {$data['multiplier']}");
             $msg = 'Service rule updated successfully!';
         } else {
             $ruleModel->save($data);
+            $this->recordLog('CREATE_SERVICE_RULE', 'bonus_service_rules', $ruleModel->getInsertID(), "Added service rule for {$data['min_years']} years");
             $msg = 'Service rule added successfully!';
         }
 
@@ -100,7 +104,7 @@ class Bonus extends BaseController
 
     public function deleteRule($id)
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Unauthorized'])->setStatusCode(403);
         }
 
@@ -112,7 +116,7 @@ class Bonus extends BaseController
 
     public function calculate()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return redirect()->to('/admin/dashboard');
         }
 
@@ -130,7 +134,7 @@ class Bonus extends BaseController
 
     public function runCalculation()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Unauthorized'])->setStatusCode(403);
         }
 
@@ -204,12 +208,14 @@ class Bonus extends BaseController
             $count++;
         }
 
+        $this->recordLog('CALCULATE_BONUS', 'bonus_calculations', null, "Calculated bonus for $count employees in year $year");
+
         return $this->response->setJSON(['status' => 'success', 'message' => "Successfully calculated bonus for $count employees!"]);
     }
 
     public function approveCalculation()
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Unauthorized'])->setStatusCode(403);
         }
 
@@ -226,15 +232,18 @@ class Bonus extends BaseController
             $msg = "All bonus calculations for year $year have been approved!";
         }
 
-        $query->set(['status' => 'approved', 'approved_by' => session()->get('user_id')])
+        $query->set(['status' => 'approved', 'approved_by' => auth()->id()])
             ->update();
+
+        $logMsg = $id ? "Approved individual bonus ID $id for $year" : "Approved ALL bonuses for $year";
+        $this->recordLog('APPROVE_BONUS', 'bonus_calculations', $id, $logMsg);
 
         return $this->response->setJSON(['status' => 'success', 'message' => $msg]);
     }
 
     public function exportExcel($year)
     {
-        if (session()->get('role') !== 'owner') {
+        if (!auth()->user()->inGroup('owner')) {
             return redirect()->to('/admin/dashboard');
         }
 

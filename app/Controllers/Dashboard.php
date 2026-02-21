@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Models\UserModel;
 use App\Models\EmployeeModel;
 use App\Models\LeaveAllowanceModel;
 use Config\Database as db;
@@ -11,17 +10,17 @@ class Dashboard extends BaseController
 {
     public function index()
     {
-        $userModel = new UserModel();
+        $user = auth()->user();
         $allowanceModel = new LeaveAllowanceModel();
-        $employeeId = session()->get('employee_id');
+        $employeeId = $user->employee_id;
         $currentYear = date('Y');
-        $role = session()->get('role');
+        $isOwner = $user->inGroup('owner');
 
 
-        $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
+        $data['user_profile'] = $user;
         $data['title'] = 'HRIS Dashboard';
 
-        if ($role != 'owner') {
+        if (!$isOwner) {
             // Ambil ringkasan kuota untuk widget dashboard
             $data['leave_summary'] = $allowanceModel->getSummaryByEmployee($employeeId, $currentYear);
         }
@@ -30,7 +29,7 @@ class Dashboard extends BaseController
         // --- Load Real KPI Trend Data ---
         $kpiScoreModel = new \App\Models\KpiScoreModel();
         // Jika owner, ambil rata-rata semua karyawan. Jika staff/manager, ambil data pribadinya.
-        $targetEmployeeId = ($role === 'owner') ? null : $employeeId;
+        $targetEmployeeId = $isOwner ? null : $employeeId;
         $trendRaw = $kpiScoreModel->getKpiTrendData($targetEmployeeId);
 
         // Balik urutan agar dari bulan lama ke baru (untuk grafik)

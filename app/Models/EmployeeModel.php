@@ -65,4 +65,11 @@ class EmployeeModel extends Model
 
         return $builder->findAll();
     }
+
+    public function getEmployeeWithPosition($id)
+    {
+        return $this->select('employees.*, employee_positions.position_name, employee_positions.department')
+            ->join('employee_positions', 'employee_positions.id = employees.position_id')
+            ->find($id);
+    }
 }

@@ -2,11 +2,14 @@
     <a href="<?= site_url('admin/dashboard') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/dashboard') ? 'active' : '' ?>">
         <i class="bi bi-speedometer2 me-2"></i> Dashboard
     </a>
+    <a href="<?= site_url('admin/account/profile') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/account/profile') ? 'active' : '' ?>">
+        <i class="bi bi-person-gear me-2"></i> My Profile
+    </a>
     <a href="<?= site_url('admin/leave') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave') ? 'active' : '' ?>">
         <i class="bi bi-calendar-event me-2"></i> My Leave Request
     </a>
 
-    <?php if (session()->get('role') !== 'staff'): ?>
+    <?php if (!auth()->user()->inGroup('staff')): ?>
         <div class="list-group-item bg-light small fw-bold text-muted text-uppercase">Management</div>
         <a href="<?= site_url('admin/leave/manage') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave/manage') ? 'active' : '' ?>">
             <i class="bi bi-check2-square me-2"></i> Approve Requests
@@ -16,7 +19,7 @@
         </a>
     <?php endif; ?>
 
-    <?php if (session()->get('role') === 'owner'): ?>
+    <?php if (auth()->user()->inGroup('owner')): ?>
         <div class="list-group-item bg-light small fw-bold text-muted text-uppercase">Administration</div>
         <a href="<?= site_url('admin/leave-allowance') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave-allowance') ? 'active' : '' ?>">
             <i class="bi bi-shield-lock me-2"></i> Set Leave Allowance
@@ -26,6 +29,9 @@
         </a>
         <a href="<?= site_url('admin/bonus/calculate') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/bonus/calculate') ? 'active' : '' ?>">
             <i class="bi bi-calculator me-2"></i> Calculate Bonus
+        </a>
+        <a href="<?= site_url('admin/audit-logs') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/audit-logs') ? 'active' : '' ?>">
+            <i class="bi bi-journal-text me-2"></i> Activity Logs
         </a>
     <?php endif; ?>
 </div>

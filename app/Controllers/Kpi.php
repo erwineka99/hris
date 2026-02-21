@@ -12,7 +12,7 @@ class Kpi extends BaseController
     {
         $employeeModel = new EmployeeModel();
         $search = $this->request->getGet('search');
-        $role = session()->get('role');
+        $role = auth()->user()->getGroups()[0] ?? 'staff';
 
         $data = [
             'title'     => 'KPI Management',
@@ -52,9 +52,12 @@ class Kpi extends BaseController
                 'period_month' => $month,
                 'period_year'  => $year,
                 'score'        => $scoreValue,
-                'created_by'   => session()->get('user_id')
+                'created_by'   => auth()->id()
             ]);
         }
+
+        $monthName = date('F', mktime(0, 0, 0, $month, 1));
+        $this->recordLog('SUBMIT_KPI', 'kpi_scores', null, "Submitted KPI scores for Employee ID {$employeeId} for {$monthName} {$year}");
 
         return $this->response->setJSON(['status' => 'success', 'message' => 'KPI Scores saved successfully!']);
     }
