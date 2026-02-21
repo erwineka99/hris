@@ -15,22 +15,40 @@ class Dashboard extends BaseController
         $allowanceModel = new LeaveAllowanceModel();
         $employeeId = session()->get('employee_id');
         $currentYear = date('Y');
+        $role = session()->get('role');
 
 
         $data['user_profile'] = $userModel->getUserWithProfile(session()->get('user_id'));
         $data['title'] = 'HRIS Dashboard';
 
-        // Ambil ringkasan kuota untuk widget dashboard
-        $data['leave_summary'] = $allowanceModel->getSummaryByEmployee($employeeId, $currentYear);
+        if ($role != 'owner') {
+            // Ambil ringkasan kuota untuk widget dashboard
+            $data['leave_summary'] = $allowanceModel->getSummaryByEmployee($employeeId, $currentYear);
+        }
 
-        // --- Data fiktif untuk Chart.js ---
-        // Bulan-bulan untuk sumbu X
-        $data['kpi_labels'] = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
-        // Contoh skor KPI untuk user yang login
-        $data['kpi_scores'] = [85, 88, 90, 87, 92, 95];
 
-        $data['current_year'] = date('Y');
-        // --- Akhir Data Fiktif ---
+        // --- Load Real KPI Trend Data ---
+        $kpiScoreModel = new \App\Models\KpiScoreModel();
+        // Jika owner, ambil rata-rata semua karyawan. Jika staff/manager, ambil data pribadinya.
+        $targetEmployeeId = ($role === 'owner') ? null : $employeeId;
+        $trendRaw = $kpiScoreModel->getKpiTrendData($targetEmployeeId);
+
+        // Balik urutan agar dari bulan lama ke baru (untuk grafik)
+        $trendRaw = array_reverse($trendRaw ?: []);
+
+        $kpiLabels = [];
+        $kpiScores = [];
+
+        foreach ($trendRaw as $t) {
+            $monthName = date('M', mktime(0, 0, 0, $t['period_month'], 1));
+            $kpiLabels[] = $monthName . ' ' . $t['period_year'];
+            $kpiScores[] = round($t['avg_score'] ?? 0, 2);
+        }
+
+        $data['kpi_labels'] = $kpiLabels;
+        $data['kpi_scores'] = array_map('floatval', $kpiScores);
+        $data['current_year'] = $currentYear;
+        // --- End KPI Data ---
 
         return view('dashboard/index', $data);
     }

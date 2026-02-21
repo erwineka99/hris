@@ -42,7 +42,7 @@ class MainSeeder extends Seeder
 
         // 3. Seed Users (Authentication)
         $defaultPassword = env('SEED_DEFAULT_PASSWORD') ?: '123456';
-        
+
         $users = [
             [
                 'username'    => 'owner',
@@ -80,5 +80,12 @@ class MainSeeder extends Seeder
             ['indicator_name' => 'Teamwork', 'weight_percentage' => 30.00],
         ];
         $this->db->table('kpi_indicators')->insertBatch($indicators);
+
+
+        // 6. Seed Leave Type
+        $this->call('LeaveTypeSeeder');
+
+        // 7. Seed Bonus Service Rules
+        $this->call('BonusServiceRuleSeeder');
     }
 }

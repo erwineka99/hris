@@ -44,11 +44,25 @@ class EmployeeModel extends Model
     /**
      * Custom Method: Get all active employees with their position names
      */
-    public function getActiveEmployees()
+    public function getActiveEmployees($search = null, $role = null)
     {
-        return $this->select('employees.*, positions.position_name, positions.department')
-            ->join('positions', 'positions.id = employees.position_id')
-            ->where('employees.deleted_at', null) // Only active
-            ->findAll();
+        $builder = $this->select('employees.*, employee_positions.position_name, employee_positions.department')
+            ->join('employee_positions', 'employee_positions.id = employees.position_id')
+            ->where('employees.deleted_at', null);
+
+        // Jika login sebagai Manager, beri proteksi hanya bisa melihat/evaluasi 'Staff'
+        if ($role === 'manager') {
+            $builder->like('employee_positions.position_name', 'Staff');
+        }
+
+        if (!empty($search)) {
+            $builder->groupStart()
+                ->like('employees.full_name', $search)
+                ->orLike('employee_positions.position_name', $search)
+                ->orLike('employee_positions.department', $search)
+                ->groupEnd();
+        }
+
+        return $builder->findAll();
     }
 }

@@ -2,13 +2,25 @@
 
 namespace App\Controllers;
 
+use App\Models\EmployeeModel;
+use App\Models\KpiIndicatorModel;
 use App\Models\KpiScoreModel;
 
 class Kpi extends BaseController
 {
     public function index()
     {
-        return view('kpi/index');
+        $employeeModel = new EmployeeModel();
+        $search = $this->request->getGet('search');
+        $role = session()->get('role');
+
+        $data = [
+            'title'     => 'KPI Management',
+            'employees' => $employeeModel->getActiveEmployees($search, $role),
+            'search'    => $search
+        ];
+
+        return view('kpi/index', $data);
     }
 
     public function store()
@@ -16,8 +28,22 @@ class Kpi extends BaseController
         $kpiModel = new KpiScoreModel();
         $scores = $this->request->getPost('scores'); // Array: [indicator_id => score]
         $employeeId = $this->request->getPost('employee_id');
-        $month = date('m');
-        $year = date('Y');
+        $month = $this->request->getPost('period_month');
+        $year = $this->request->getPost('period_year');
+
+        // Pengecekan Duplikasi: Apakah KPI untuk karyawan, bulan, dan tahun ini sudah ada?
+        $existing = $kpiModel->where([
+            'employee_id'  => $employeeId,
+            'period_month' => $month,
+            'period_year'  => $year
+        ])->first();
+
+        if ($existing) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'KPI for this employee in ' . date('F', mktime(0, 0, 0, $month, 1)) . ' ' . $year . ' has already been submitted.'
+            ])->setStatusCode(400);
+        }
 
         foreach ($scores as $indicatorId => $scoreValue) {
             $kpiModel->save([
@@ -30,6 +56,34 @@ class Kpi extends BaseController
             ]);
         }
 
-        return $this->response->setJSON(['status' => 'success', 'message' => 'KPI Scores saved!']);
+        return $this->response->setJSON(['status' => 'success', 'message' => 'KPI Scores saved successfully!']);
+    }
+
+    public function input($employeeId)
+    {
+        $employeeModel = new EmployeeModel();
+        $indicatorModel = new KpiIndicatorModel(); // Asumsi model indikator sudah ada
+
+        $data = [
+            'title'      => 'Input KPI Score',
+            'employee'   => $employeeModel->find($employeeId),
+            'indicators' => $indicatorModel->findAll(), // Mengambil semua indikator (Absensi, Skill, dll)
+        ];
+
+        return view('kpi/input', $data);
+    }
+
+    public function history($employeeId)
+    {
+        $employeeModel = new EmployeeModel();
+        $kpiModel = new KpiScoreModel();
+
+        $data = [
+            'title'    => 'KPI History',
+            'employee' => $employeeModel->find($employeeId),
+            'history'  => $kpiModel->getKpiHistory($employeeId)
+        ];
+
+        return view('kpi/history', $data);
     }
 }

@@ -16,8 +16,10 @@ $routes->get('auth/logout', 'Auth::logout');
 $routes->group('admin', ['filter' => 'auth'], function ($routes) {
     $routes->get('dashboard', 'Dashboard::index');
     $routes->get('get_stats', 'Dashboard::get_stats');
-    // $routes->get('leave', 'Leave::index');
-    // $routes->get('bonus', 'Bonus::index');
+    $routes->get('bonus', 'Bonus::index');
+    $routes->post('bonus/store', 'Bonus::store');
+    $routes->post('bonus/storeRule', 'Bonus::storeRule');
+    $routes->get('bonus/deleteRule/(:num)', 'Bonus::deleteRule/$1');
     $routes->get('leave', 'Leave::index');
     $routes->post('leave/store', 'Leave::store');
 
@@ -27,4 +29,9 @@ $routes->group('admin', ['filter' => 'auth'], function ($routes) {
 
     $routes->get('leave-allowance', 'LeaveAllowance::index');
     $routes->post('leave-allowance/store', 'LeaveAllowance::store');
+
+    $routes->get('kpi', 'Kpi::index');
+    $routes->post('kpi/store', 'Kpi::store');
+    $routes->get('kpi/input/(:num)', 'Kpi::input/$1');
+    $routes->get('kpi/history/(:num)', 'Kpi::history/$1');
 });
