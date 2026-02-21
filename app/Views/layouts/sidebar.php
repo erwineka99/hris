@@ -24,5 +24,8 @@
         <a href="<?= site_url('admin/bonus') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/bonus') ? 'active' : '' ?>">
             <i class="bi bi-cash-stack me-2"></i> Bonus Settings
         </a>
+        <a href="<?= site_url('admin/bonus/calculate') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/bonus/calculate') ? 'active' : '' ?>">
+            <i class="bi bi-calculator me-2"></i> Calculate Bonus
+        </a>
     <?php endif; ?>
 </div>

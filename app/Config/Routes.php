@@ -20,6 +20,11 @@ $routes->group('admin', ['filter' => 'auth'], function ($routes) {
     $routes->post('bonus/store', 'Bonus::store');
     $routes->post('bonus/storeRule', 'Bonus::storeRule');
     $routes->get('bonus/deleteRule/(:num)', 'Bonus::deleteRule/$1');
+    $routes->get('bonus/calculate', 'Bonus::calculate');
+    $routes->post('bonus/run-calculation', 'Bonus::runCalculation');
+    $routes->post('bonus/approve', 'Bonus::approveCalculation');
+    $routes->get('bonus/export/(:num)', 'Bonus::exportExcel/$1');
+    $routes->get('bonus/slip/(:num)', 'Bonus::generateSlip/$1');
     $routes->get('leave', 'Leave::index');
     $routes->post('leave/store', 'Leave::store');
 
