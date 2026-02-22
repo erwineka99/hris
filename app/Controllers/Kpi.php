@@ -65,12 +65,18 @@ class Kpi extends BaseController
     public function input($employeeId)
     {
         $employeeModel = new EmployeeModel();
-        $indicatorModel = new KpiIndicatorModel(); // Asumsi model indikator sudah ada
+        $indicatorModel = new KpiIndicatorModel();
+
+        $employee = $employeeModel->getEmployeeWithPosition($employeeId);
+
+        if (!$employee) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Employee not found.");
+        }
 
         $data = [
             'title'      => 'Input KPI Score',
-            'employee'   => $employeeModel->find($employeeId),
-            'indicators' => $indicatorModel->findAll(), // Mengambil semua indikator (Absensi, Skill, dll)
+            'employee'   => $employee,
+            'indicators' => $indicatorModel->where('position_id', $employee['position_id'])->findAll(),
         ];
 
         return view('kpi/input', $data);

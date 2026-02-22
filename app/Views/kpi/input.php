@@ -14,6 +14,7 @@
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <h5 class="mb-0">KPI Evaluation: <span class="text-primary"><?= $employee['full_name'] ?></span></h5>
+                <p class="mb-0 text-muted">Position: <span class="fw-medium text-dark"><?= $employee['position_name'] ?></span> | Dept: <span class="fw-medium text-dark"><?= $employee['department'] ?></span></p>
                 <small class="text-muted">Fill in the performance scores for the selected period.</small>
             </div>
             <div class="d-flex gap-2">

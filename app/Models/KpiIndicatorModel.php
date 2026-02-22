@@ -12,7 +12,7 @@ class KpiIndicatorModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['indicator_name', 'weight_percentage'];
+    protected $allowedFields    = ['indicator_name', 'weight_percentage', 'position_id'];
 
     // Dates
     protected $useTimestamps = false;
@@ -20,7 +20,8 @@ class KpiIndicatorModel extends Model
     // Validation
     protected $validationRules      = [
         'indicator_name'    => 'required|min_length[3]|max_length[100]',
-        'weight_percentage' => 'required|decimal'
+        'weight_percentage' => 'required|decimal',
+        'position_id'       => 'permit_empty|integer'
     ];
     protected $validationMessages   = [];
     protected $skipValidation       = false;
