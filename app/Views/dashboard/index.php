@@ -44,13 +44,13 @@
         <hr>
         <div class="row">
             <div class="col-sm-4 text-muted">Full Name</div>
-            <div class="col-sm-8">: <?= $user_profile['full_name'] ?? 'Owner System' ?></div>
+            <div class="col-sm-8">: <?= $employee['full_name'] ?? 'Owner System' ?></div>
 
             <div class="col-sm-4 text-muted">Position</div>
-            <div class="col-sm-8">: <?= $user_profile['position_name'] ?? 'N/A' ?></div>
+            <div class="col-sm-8">: <?= $employee['position_name'] ?? 'N/A' ?></div>
 
             <div class="col-sm-4 text-muted">NIK</div>
-            <div class="col-sm-8">: <?= $user_profile['nik'] ?? '-' ?></div>
+            <div class="col-sm-8">: <?= $mployee['nik'] ?? '-' ?></div>
         </div>
     </div>
 </div>

@@ -55,6 +55,10 @@ class EmployeeModel extends Model
             $builder->like('employee_positions.position_name', 'Staff');
         }
 
+        if ($role === 'owner') {
+            $builder->like('employee_positions.position_name', 'Manager');
+        }
+
         if (!empty($search)) {
             $builder->groupStart()
                 ->like('employees.full_name', $search)

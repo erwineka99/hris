@@ -1,4 +1,4 @@
-<?= $this->extend('layouts/main') ?>
+<?= $this->extend('layouts/dashboard') ?>
 
 <?= $this->section('content') ?>
 <div class="container-fluid">
@@ -50,7 +50,9 @@
         </div>
     </div>
 </div>
+<?= $this->endSection() ?>
 
+<?= $this->section('scripts') ?>
 <script>
     $(document).ready(function() {
         $('#form-update-password').on('submit', function(e) {

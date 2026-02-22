@@ -35,7 +35,7 @@
                             <!-- Email / Username -->
                             <div class="mb-3">
                                 <label for="floatingInput">Email or Username</label>
-                                <input type="text" class="form-control" name="login" inputmode="email" autocomplete="username" placeholder="Email or Username" value="<?= old('login') ?>" required>
+                                <input type="text" class="form-control" name="email" autocomplete="username" placeholder="e.g. owner or owner@hris.local" value="<?= old('email') ?>" required>
                             </div>
 
                             <!-- Password -->

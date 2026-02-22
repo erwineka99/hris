@@ -11,14 +11,18 @@ class Dashboard extends BaseController
     public function index()
     {
         $user = auth()->user();
+        $employeeModel = new EmployeeModel();
         $allowanceModel = new LeaveAllowanceModel();
+
         $employeeId = $user->employee_id;
         $currentYear = date('Y');
         $isOwner = $user->inGroup('owner');
 
-
-        $data['user_profile'] = $user;
-        $data['title'] = 'HRIS Dashboard';
+        $data = [
+            'user_profile' => $user,
+            'employee'     => $employeeId ? $employeeModel->getEmployeeWithPosition($employeeId) : null,
+            'title'        => 'HRIS Dashboard'
+        ];
 
         if (!$isOwner) {
             // Ambil ringkasan kuota untuk widget dashboard

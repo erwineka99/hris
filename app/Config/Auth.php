@@ -246,7 +246,6 @@ class Auth extends ShieldAuth
         'rules' => [
             'required',
             'max_length[254]',
-            'valid_email',
         ],
     ];
 
@@ -433,7 +432,7 @@ class Auth extends ShieldAuth
      *
      * @var class-string<UserModel>
      */
-    public string $userProvider = UserModel::class;
+    public string $userProvider = \App\Models\UserModel::class;
 
     /**
      * Returns the URL that a user should be redirected

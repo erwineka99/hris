@@ -9,7 +9,11 @@ use CodeIgniter\Router\RouteCollection;
 
 $routes->get('/', 'Dashboard::index'); // Shield will redirect to login if not authenticated
 
+// Override Shield's login POST FIRST so it takes priority (CI4 matches first registered route)
+$routes->post('login', 'LoginController::loginAction');
+
 service('auth')->routes($routes);
+
 
 // Group all HRIS routes under the 'session' filter (Shield)
 $routes->group('admin', ['filter' => 'session'], function ($routes) {
@@ -39,6 +43,12 @@ $routes->group('admin', ['filter' => 'session'], function ($routes) {
     $routes->post('kpi/store', 'Kpi::store');
     $routes->get('kpi/input/(:num)', 'Kpi::input/$1');
     $routes->get('kpi/history/(:num)', 'Kpi::history/$1');
+
+    $routes->get('employee', 'Employee::index');
+    $routes->get('employee/create', 'Employee::create');
+    $routes->post('employee/store', 'Employee::store');
+    $routes->get('employee/edit/(:num)', 'Employee::edit/$1');
+    $routes->post('employee/update/(:num)', 'Employee::update/$1');
 
     $routes->get('account/profile', 'Account::profile');
     $routes->post('account/update-password', 'Account::updatePassword');

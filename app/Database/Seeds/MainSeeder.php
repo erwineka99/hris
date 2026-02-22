@@ -24,13 +24,13 @@ class MainSeeder extends Seeder
             [
                 'nik'         => 'EMP001',
                 'full_name'   => 'Budi Santoso Owner', // Let's say this is the IT Manager
-                'position_id' => 2,
+                'position_id' => 1,
                 'joined_date' => '2020-01-15',
             ],
             [
                 'nik'         => 'EMP002',
                 'full_name'   => 'Adi Wijaya IT Manager', // This is your friend (Asst Manager)
-                'position_id' => 3,
+                'position_id' => 2,
                 'joined_date' => '2021-03-10',
             ],
             [
@@ -55,7 +55,7 @@ class MainSeeder extends Seeder
         $this->db->table('employees')->insertBatch($employees);
 
         // 3. Seed Users (Shield)
-        $userModel = new \CodeIgniter\Shield\Models\UserModel();
+        $userModel = new \App\Models\UserModel();
         $defaultPassword = env('SEED_DEFAULT_PASSWORD') ?: '123456';
 
         $users = [
@@ -64,7 +64,7 @@ class MainSeeder extends Seeder
                 'email'       => 'owner@hris.local',
                 'password'    => $defaultPassword,
                 'role'        => 'owner',
-                'employee_id' => null,
+                'employee_id' => 1,
             ],
             [
                 'username'    => 'it_manager',
@@ -105,9 +105,14 @@ class MainSeeder extends Seeder
             ]);
             $userModel->save($user);
 
+            // Fetch the user again to ensure we have the ID and handle groups
+            $user = $userModel->findById($userModel->getInsertID());
+
             // Add to group
-            $user = $userModel->find($userModel->getInsertID());
             $user->addGroup($userData['role']);
+
+            // Activate the user so they can log in immediately
+            $userModel->where('id', $user->id)->set(['active' => 1])->update();
         }
 
         // 4. Seed Bonus Ceilings (Plafon per Position for 2026)

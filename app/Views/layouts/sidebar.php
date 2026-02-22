@@ -5,9 +5,11 @@
     <a href="<?= site_url('admin/account/profile') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/account/profile') ? 'active' : '' ?>">
         <i class="bi bi-person-gear me-2"></i> My Profile
     </a>
-    <a href="<?= site_url('admin/leave') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave') ? 'active' : '' ?>">
-        <i class="bi bi-calendar-event me-2"></i> My Leave Request
-    </a>
+    <?php if (auth()->user()->inGroup('manager', 'staff')): ?>
+        <a href="<?= site_url('admin/leave') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave') ? 'active' : '' ?>">
+            <i class="bi bi-calendar-event me-2"></i> My Leave Request
+        </a>
+    <?php endif; ?>
 
     <?php if (!auth()->user()->inGroup('staff')): ?>
         <div class="list-group-item bg-light small fw-bold text-muted text-uppercase">Management</div>
@@ -29,6 +31,9 @@
         </a>
         <a href="<?= site_url('admin/bonus/calculate') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/bonus/calculate') ? 'active' : '' ?>">
             <i class="bi bi-calculator me-2"></i> Calculate Bonus
+        </a>
+        <a href="<?= site_url('admin/employee') ?>" class="list-group-item list-group-item-action <?= (strpos(uri_string(), 'admin/employee') !== false) ? 'active' : '' ?>">
+            <i class="bi bi-people me-2"></i> Master Karyawan
         </a>
         <a href="<?= site_url('admin/audit-logs') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/audit-logs') ? 'active' : '' ?>">
             <i class="bi bi-journal-text me-2"></i> Activity Logs
