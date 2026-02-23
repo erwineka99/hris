@@ -8,7 +8,7 @@
         <small class="text-muted">Select an employee to begin evaluation.</small>
     </div>
     <form action="<?= site_url('admin/kpi') ?>" method="GET" class="d-flex gap-2">
-        <input type="text" name="search" class="form-control form-control-sm" placeholder="Search name or position..." value="<?= $search ?? '' ?>">
+        <input type="text" name="search" class="form-control form-control-sm" placeholder="Search name..." value="<?= $search ?? '' ?>">
         <button type="submit" class="btn btn-primary btn-sm">Filter</button>
         <?php if (!empty($search)): ?>
             <a href="<?= site_url('admin/kpi') ?>" class="btn btn-outline-secondary btn-sm">Reset</a>

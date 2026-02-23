@@ -19,6 +19,8 @@ class EmployeeModel extends Model
     protected $allowedFields    = [
         'nik',
         'full_name',
+        'phone',
+        'address',
         'position_id',
         'joined_date',
         'deleted_at'
@@ -31,6 +33,8 @@ class EmployeeModel extends Model
     protected $validationRules = [
         'nik'         => 'required|is_unique[employees.nik,id,{id}]|min_length[5]',
         'full_name'   => 'required|min_length[3]|max_length[100]',
+        'phone'       => 'permit_empty|max_length[20]',
+        'address'     => 'permit_empty|max_length[500]',
         'position_id' => 'required|is_natural_no_zero',
         'joined_date' => 'required|valid_date'
     ];
@@ -60,11 +64,7 @@ class EmployeeModel extends Model
         }
 
         if (!empty($search)) {
-            $builder->groupStart()
-                ->like('employees.full_name', $search)
-                ->orLike('employee_positions.position_name', $search)
-                ->orLike('employee_positions.department', $search)
-                ->groupEnd();
+            $builder->like('employees.full_name', $search);
         }
 
         return $builder->findAll();

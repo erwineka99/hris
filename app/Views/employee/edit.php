@@ -38,6 +38,14 @@
                         <input type="text" name="full_name" class="form-control" value="<?= old('full_name', $employee['full_name']) ?>" required>
                     </div>
                     <div class="mb-3">
+                        <label class="form-label">No. HP <span class="text-muted small fw-normal">(Optional)</span></label>
+                        <input type="text" name="phone" class="form-control" value="<?= old('phone', $employee['phone'] ?? '') ?>" placeholder="e.g. 081234567890">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Alamat <span class="text-muted small fw-normal">(Optional)</span></label>
+                        <textarea name="address" class="form-control" rows="3" placeholder="Alamat lengkap"><?= old('address', $employee['address'] ?? '') ?></textarea>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label">Position</label>
                         <select name="position_id" class="form-select" required>
                             <option value="">Select Position</option>

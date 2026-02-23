@@ -57,6 +57,8 @@ class Employee extends BaseController
         $employeeData = [
             'nik'         => $this->request->getPost('nik'),
             'full_name'   => $this->request->getPost('full_name'),
+            'phone'       => $this->request->getPost('phone'),
+            'address'     => $this->request->getPost('address'),
             'position_id' => $this->request->getPost('position_id'),
             'joined_date' => $this->request->getPost('joined_date'),
         ];
@@ -151,6 +153,8 @@ class Employee extends BaseController
         $employeeModel->update($id, [
             'nik'         => $this->request->getPost('nik'),
             'full_name'   => $this->request->getPost('full_name'),
+            'phone'       => $this->request->getPost('phone'),
+            'address'     => $this->request->getPost('address'),
             'position_id' => $this->request->getPost('position_id'),
             'joined_date' => $this->request->getPost('joined_date'),
         ]);
