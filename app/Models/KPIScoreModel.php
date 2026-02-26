@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use CodeIgniter\Model;
-
+//thi is for score 
 class KpiScoreModel extends Model
 {
     protected $table = 'kpi_scores';
