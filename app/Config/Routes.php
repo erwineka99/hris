@@ -50,8 +50,9 @@ $routes->group('admin', ['filter' => 'session'], function ($routes) {
     $routes->get('employee/edit/(:num)', 'Employee::edit/$1');
     $routes->post('employee/update/(:num)', 'Employee::update/$1');
 
-    $routes->get('attendance', 'Attendance::index');
-    $routes->post('attendance/save', 'Attendance::save_attendance');
+    $routes->get('attendance', 'Attendance\Attendance::index');
+    $routes->post('attendance/save', 'Attendance\Attendance::save_attendance');
+    $routes->get('attend-dashboard','Attendance\AttendanceDashboard::index');
 
     $routes->get('loginas/(:num)', 'Admin\Impersonation::index/$1');
     $routes->get('stop-impersonate', 'Admin\Impersonation::stop');

@@ -18,7 +18,9 @@ class AttendanceModel extends Model
         'latitude',
         'longitude',
         'status',
-        'created_at'
+        'created_at',
+        'clock_in_file_id',
+        'clock_out_file_id'
     ];
 
     // Dates

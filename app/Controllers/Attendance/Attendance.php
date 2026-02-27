@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Attendance;
 
+use App\Controllers\BaseController;
 use App\Models\AttendanceModel;
 use App\Models\FileUploadAttendanceModel;
 use App\Models\SettingModel;
@@ -45,6 +46,8 @@ class Attendance extends BaseController
         $userLat  = $this->request->getPost('lat');
         $userLong = $this->request->getPost('long');
         $img = $this->request->getFile('photo_file');
+        $fileId = null;
+
 
         // Use session for employee_id (hardcoded for now as 1)
         $employeeId = auth()->user()->employee_id;
@@ -157,6 +160,7 @@ class Attendance extends BaseController
                 'latitude'    => $userLat,
                 'longitude'   => $userLong,
                 'status'      => $status,
+                'clock_in_file_id' => isset($fileId) ? $fileId : null,
                 'created_at'  => date('Y-m-d H:i:s')
             ];
 
@@ -170,7 +174,8 @@ class Attendance extends BaseController
             }
 
             $updateData = [
-                'clock_out' => $currentTime
+                'clock_out' => $currentTime,
+                'clock_out_file_id' => isset($fileId) ? $fileId : null,
             ];
 
             if ($this->attendanceModel->update($todayRecord['id'], $updateData)) {

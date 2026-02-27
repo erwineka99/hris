@@ -16,7 +16,7 @@ class Impersonation extends BaseController
 
         $userModel = new UserModel();
         $targetUser = $userModel->find($userId);
-
+    
         if (! $targetUser) {
             return redirect()->back()->with('error', 'User tidak ditemukan.');
         }
@@ -26,10 +26,10 @@ class Impersonation extends BaseController
 
         // 3. Logout akun admin saat ini (akan menghapus seluruh session)
         auth()->logout();
-
+        
         // 4. Login sebagai user target
         auth()->loginById($userId);
-
+        
         // 5. Set session khusus impersonasi SESUDAH proses login selesai
         session()->set('admin_user_id', $adminId);
         session()->set('is_impersonating', true);

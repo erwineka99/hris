@@ -27,6 +27,9 @@
 
     <?php if (auth()->user()->inGroup('owner')): ?>
         <div class="list-group-item bg-light small fw-bold text-muted text-uppercase">Administration</div>
+         <a href="<?= site_url('admin/attend-dashboard') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/attend-dashboard') ? 'active' : '' ?>">
+            <i class="bi bi-bar-chart-line me-2"></i> Attendance Dashboard
+        </a>
         <a href="<?= site_url('admin/leave-allowance') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave-allowance') ? 'active' : '' ?>">
             <i class="bi bi-shield-lock me-2"></i> Set Leave Allowance
         </a>
