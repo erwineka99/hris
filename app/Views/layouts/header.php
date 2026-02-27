@@ -20,6 +20,13 @@
                 Welcome, <a href="<?= site_url('admin/account/profile') ?>" class="text-white text-decoration-none"><strong><?= auth()->user()->username ?></strong></a>
                 <span class="badge bg-primary ms-2"><?= strtoupper(auth()->user()->getGroups()[0] ?? 'staff') ?></span>
             </div>
+
             <a href="<?= site_url('logout') ?>" class="btn btn-outline-danger btn-sm ms-3">Logout</a>
         </div>
     </nav>
+    <?php if (session()->get('is_impersonating')) : ?>
+        <div class="alert alert-warning text-center" style="margin-bottom: 0;">
+            Kamu sedang login sebagai <strong><?= auth()->user()->username ?></strong>.
+            <a href="<?= base_url('admin/stop-impersonate') ?>" class="btn btn-sm btn-danger">Kembali ke Admin</a>
+        </div>
+    <?php endif; ?>

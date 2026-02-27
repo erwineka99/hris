@@ -50,6 +50,12 @@ $routes->group('admin', ['filter' => 'session'], function ($routes) {
     $routes->get('employee/edit/(:num)', 'Employee::edit/$1');
     $routes->post('employee/update/(:num)', 'Employee::update/$1');
 
+    $routes->get('attendance', 'Attendance::index');
+    $routes->post('attendance/save', 'Attendance::save_attendance');
+
+    $routes->get('loginas/(:num)', 'Admin\Impersonation::index/$1');
+    $routes->get('stop-impersonate', 'Admin\Impersonation::stop');
+
     $routes->get('account/profile', 'Account::profile');
     $routes->post('account/update-password', 'Account::updatePassword');
 });

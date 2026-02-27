@@ -5,6 +5,9 @@
     <a href="<?= site_url('admin/account/profile') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/account/profile') ? 'active' : '' ?>">
         <i class="bi bi-person-gear me-2"></i> My Profile
     </a>
+    <a href="<?= site_url('admin/attendance') ?>" class="list-group-item list-group-item-action <?= (strpos(uri_string(), 'admin/attendance') !== false) ? 'active' : '' ?>">
+        <i class="bi bi-calendar-check me-2"></i> Attendance
+    </a>
     <?php if (auth()->user()->inGroup('manager', 'staff')): ?>
         <a href="<?= site_url('admin/leave') ?>" class="list-group-item list-group-item-action <?= (uri_string() == 'admin/leave') ? 'active' : '' ?>">
             <i class="bi bi-calendar-event me-2"></i> My Leave Request
@@ -19,6 +22,7 @@
         <a href="<?= site_url('admin/kpi') ?>" class="list-group-item list-group-item-action <?= (strpos(uri_string(), 'admin/kpi') !== false) ? 'active' : '' ?>">
             <i class="bi bi-bar-chart-line me-2"></i> KPI Input
         </a>
+
     <?php endif; ?>
 
     <?php if (auth()->user()->inGroup('owner')): ?>

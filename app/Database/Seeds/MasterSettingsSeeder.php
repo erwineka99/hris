@@ -36,12 +36,23 @@ class MasterSettingsSeeder extends Seeder
             ],
             [
                 'code'  => 'ATTENDANCE_USING_GPS',
-                'value' => '1',
+                'value' => '0',
                 'notes' => '1 = Menggunakan GPS, 0 = Tidak menggunakan GPS'
+            ],
+            [
+                'code'  => 'ATTENDANCE_USING_FACE_RECOGNITION',
+                'value' => '1',
+                'notes' => '1 = Menggunakan Face Recognition, 0 = Tidak menggunakan Face Recognition'
             ],
         ];
 
-        // Insert data ke tabel master_settings
-        $this->db->table('master_settings')->insertBatch($data);
+        $builder = $this->db->table('master_settings');
+
+        foreach ($data as $item) {
+            $exists = $builder->where('code', $item['code'])->countAllResults();
+            if ($exists === 0) {
+                $builder->insert($item);
+            }
+        }
     }
 }

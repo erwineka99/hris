@@ -20,7 +20,7 @@ class SettingModel extends Model
         $settings = $this->findAll();
         $config = [];
         foreach ($settings as $row) {
-            $config[$row['code']] = $row['value'];
+            $config[$row->code] = $row->value;
         }
         return (object) $config; // Mengembalikan object agar mudah diakses
     }
