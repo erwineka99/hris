@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class FileUploadAttendanceModel extends Model
 {
-    protected $table            = 'file_upload_attendance';
+    protected $table            = 'file_uploads_attendance';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
@@ -14,8 +14,8 @@ class FileUploadAttendanceModel extends Model
 
     // Field yang diizinkan sesuai dengan struktur migrasi kita
     protected $allowedFields    = [
-        'file_path',
-        'file_name',
+        'filepath',
+        'filename',
         'file_type',
         'is_fake_gps',
         'face_match_score',

@@ -6,6 +6,7 @@ use App\Models\AttendanceModel;
 use App\Models\FileUploadAttendanceModel;
 use App\Models\SettingModel;
 use CodeIgniter\API\ResponseTrait;
+use Config\Services;
 
 class Attendance extends BaseController
 {
@@ -37,17 +38,6 @@ class Attendance extends BaseController
 
     public function save_attendance()
     {
-
-        $validationRule = [
-            'photo_file' => [
-                'label' => 'Image File',
-                'rules' => 'uploaded[photo_file]|is_image[photo_file]|mime_in[photo_file,image/jpg,image/jpeg,image/png]|max_size[photo_file,2048]',
-            ],
-        ];
-
-        if (!$this->validate($validationRule)) {
-            return $this->response->setJSON(['status' => 'error', 'msg' => 'File tidak valid atau terlalu besar.']);
-        }
 
         // 1. Get Application Configuration from Master Settings
         $config = $this->settingModel->get_config();
@@ -93,6 +83,12 @@ class Attendance extends BaseController
 
             if ($img->isValid() && !$img->hasMoved()) {
 
+                // Get file info before moving, as the temp file is removed after move()
+                $clientMimeType = $img->getClientMimeType();
+                $clientSize = $img->getSize();
+                $clientExtension = $img->getExtension();
+                $newName = $img->getRandomName();
+
                 // 1. Tentukan nama folder berdasarkan tanggal hari ini (Format: YYYY-MM-DD)
                 $dateFolder = date('Y-m-d');
                 $targetPath = ROOTPATH . 'public/uploads/attendance/' . $dateFolder;
@@ -103,17 +99,25 @@ class Attendance extends BaseController
                 }
 
                 // 3. Generate nama unik dan pindahkan ke folder tanggal tersebut
-                $newName = $img->getRandomName();
                 $img->move($targetPath, $newName);
+
+                $fullPath = $targetPath . '/' . $newName;
+
+                // 3. PROSES KOMPRESI MENGGUNAKAN LIBRARY CI4
+                // Kita gunakan library \Config\Services::image()
+                Services::image()
+                    ->withFile($fullPath)
+                    ->resize(800, 800, true, 'height') // Resize max height 800px (proporsional)
+                    ->save($fullPath, 60);  
 
                 // 4. Simpan ke Database
                 $fileModel = new FileUploadAttendanceModel();
                 $fileData = [
-                    'file_path'   => 'uploads/attendance/' . $dateFolder . '/' . $newName,
-                    'file_name'   => $newName,
-                    'file_type'   => $img->getClientMimeType(),
-                    'file_size'   => $img->getSize(),
-                    'file_extension' => $img->getExtension(),
+                    'filepath'   => 'uploads/attendance/' . $dateFolder . '/' . $newName,
+                    'filename'   => $newName,
+                    'file_type'   => $clientMimeType,
+                    'file_size'   => $clientSize,
+                    'file_extension' => $clientExtension,
                     'uploaded_by' => auth()->user()->id,
                     'device_info' => $this->request->getUserAgent()->getPlatform(),
                     'created_at'  => date('Y-m-d H:i:s')
